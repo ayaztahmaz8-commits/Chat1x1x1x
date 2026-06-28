@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <!-- Tarayıcının ekranı devasa yapmasını ve zoom yapmasını engelleyen kritik satır -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Chat 1x 1x 1x</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #1e1e1e;
+            color: #e3e3e3;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            width: 100%; /* Devasa görünümü engellemek için %100 yapıldı */
+            overflow: hidden;
+        }
+
+        .chat-container {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            width: 100%;
+        }
+
+        .chat-header {
+            background-color: #171717;
+            padding: 15px;
+            text-align: center;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border-bottom: 1px solid #2f2f2f;
+        }
+
+        .messages-container {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .message {
+            max-width: 80%;
+            padding: 12px 16px;
+            border-radius: 15px;
+            font-size: 1rem;
+            line-height: 1.4;
+        }
+
+        .ai-message {
+            background-color: #2f2f2f;
+            align-self: flex-start;
+            border-top-left-radius: 5px;
+        }
+
+        .user-message {
+            background-color: #0084ff;
+            color: white;
+            align-self: flex-end;
+            border-top-right-radius: 5px;
+        }
+
+        .input-container {
+            background-color: #171717;
+            padding: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border-top: 1px solid #2f2f2f;
+        }
+
+        .input-box {
+            flex: 1;
+            background-color: #2f2f2f;
+            border: none;
+            color: white;
+            padding: 12px;
+            border-radius: 25px;
+            outline: none;
+            font-size: 1rem;
+        }
+
+        .icon-btn {
+            background: none;
+            border: none;
+            color: #0084ff;
+            font-size: 1.5rem;
+            cursor: pointer;
+            padding: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .icon-btn:disabled {
+            color: #555;
+        }
+
+        .status-bar {
+            background-color: #ff9800;
+            color: black;
+            text-align: center;
+            padding: 5px;
+            font-size: 0.9rem;
+            font-weight: bold;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="chat-container">
+        <div id="statusBar" class="status-bar">Dinleniyor... Konuşmaya başlayın.</div>
+        <div class="chat-header">Chat 1x 1x 1x</div>
+        
+        <div class="messages-container" id="messagesBox">
+            <div class="message ai-message">
+                Merhaba! Ben Chat 1x 1x 1x. Bugün harika şeyler yapmaya hazır mısın? İstiyorsan sağ alttan mikrofonu başlatabilirsin!
+            </div>
+        </div>
+
+        <div class="input-container">
+            <input type="text" id="userInput" class="input-box" placeholder="Mesajınızı yazın...">
+            <button id="micBtn" class="icon-btn" title="Ses Modu">🎤</button>
+            <button id="sendBtn" class="icon-btn" title="Gönder">➔</button>
+        </div>
+    </div>
+
+    <script>
+        const messagesBox = document.getElementById('messagesBox');
+        const userInput = document.getElementById('userInput');
+        const sendBtn = document.getElementById('sendBtn');
+        const micBtn = document.getElementById('micBtn');
+        const statusBar = document.getElementById('statusBar');
+
+        // Yapay Zekanın Sesli Konuşma Motoru
+        function sesliKonus(metin) {
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+                const ses = new SpeechSynthesisUtterance(metin);
+                ses.lang = 'tr-TR';
+                window.speechSynthesis.speak(ses);
+            }
+        }
+
+        // Açılışta İsmini Sesli Okur
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                sesliKonus("Merhaba! Ben Chat bir iks bir iks bir iks. Bugün harika şeyler yapmaya hazır mısın?");
+            }, 500);
+        });
+
+        function mesajEkle(metin, kimden) {
+            const mesajDiv = document.createElement('div');
+            mesajDiv.classList.add('message', kimden === 'user' ? 'user-message' : 'ai-message');
+            mesajDiv.innerText = metin;
+            messagesBox.appendChild(mesajDiv);
+            messagesBox.scrollTop = messagesBox.scrollHeight;
+        }
+
+        // Yazı ile mesaj gönderme tetikleyicisi
+        sendBtn.addEventListener('click', () => {
+            const metin = userInput.value.trim();
+            if(metin !== "") {
+                mesajEkle(metin, 'user');
+                userInput.value = "";
+                
+                setTimeout(() => {
+                    const cevap = "Harika! Söylediğin şeyi duydum: " + metin;
+                    mesajEkle(cevap, 'ai');
+                    sesliKonus(cevap);
+                }, 1000);
+            }
+        });
+
+        // Gelişmiş Ses Tanıma (Yapay Zeka Dinleme Modülü)
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (SpeechRecognition) {
+            const recognition = new SpeechRecognition();
+            recognition.lang = 'tr-TR';
+            recognition.interimResults = false;
+
+            micBtn.addEventListener('click', () => {
+                try {
+                    recognition.start();
+                } catch(e) {
+                    console.log("Zaten dinleme modunda.");
+                }
+            });
+
+            recognition.onstart = () => {
+                statusBar.style.display = 'block';
+                micBtn.style.color = '#f44336';
+            };
+
+            recognition.onend = () => {
+                statusBar.style.display = 'none';
+                micBtn.style.color = '#0084ff';
+            };
+
+            recognition.onresult = (event) => {
+                const sesMetni = event.results[0][0].transcript;
+                mesajEkle(sesMetni, 'user');
+
+                // Yapay zekanın sese yanıt verme simülasyonu
+                setTimeout(() => {
+                    const cevap = "Sesini aldım! Şunu dedin: " + sesMetni;
+                    mesajEkle(cevap, 'ai');
+                    sesliKonus(cevap);
+                }, 1000);
+            };
+
+            recognition.onerror = (event) => {
+                console.error("Ses tanıma hatası: ", event.error);
+                statusBar.style.display = 'none';
+            };
+        } else {
+            micBtn.disabled = true;
+        }
+    </script>
+</body>
+</html>
